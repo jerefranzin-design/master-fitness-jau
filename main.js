@@ -1,20 +1,11 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const liga=(a,t)=>{a.href="https://wa.me/5514981766780?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener"};$$("[data-wa]").forEach(a=>liga(a,a.dataset.wa));
-// cara ou coroa
-const moeda=$(".grande"),mesa=$(".mesa"),som=$(".mesa .sombra"),LADO={cara:"a parte de cima",coroa:"a parte de baixo"};let ang=0,deu=null,quando="de manhã",voando=false;
-const escreve=()=>{const f=$("[data-frase]");$$("[data-lado]").forEach(d=>d.classList.toggle("deu",d.dataset.lado===deu));f.textContent=deu?`Deu ${deu}: ${LADO[deu]}, ${quando}.`:"Falta jogar a moeda.";liga($("[data-envia]"),deu?`Olá! Joguei a moeda no site da Master Fitness e deu ${deu}: quero treinar ${LADO[deu]}, ${quando}. Como funciona?`:`Olá! Vi o site da Master Fitness e quero treinar ${quando}. Como funciona?`)};
-const sorteia=()=>crypto.getRandomValues(new Uint8Array(1))[0]&1?"cara":"coroa";
-const joga=()=>{if(voando)return;const novo=sorteia(),fim=novo=="cara"?0:180,atual=((ang%360)+360)%360,alvo=ang+1440+((fim-atual+360)%360);const acaba=()=>{ang=alvo;moeda.style.transform=`rotateX(${ang}deg)`;deu=novo;voando=false;escreve()};if(calmo)return acaba();
-voando=true;deu=null;$$("[data-lado]").forEach(d=>d.classList.remove("deu"));$("[data-frase]").textContent="A moeda está no ar.";const m=(ang+alvo)/2,t={duration:1500,easing:"linear"};
-moeda.animate([{transform:`translateY(0) rotateX(${ang}deg)`,easing:"cubic-bezier(.2,.7,.5,1)"},{transform:`translateY(-34%) scale(1.06) rotateX(${m}deg)`,offset:.42,easing:"cubic-bezier(.5,0,.8,.5)"},{transform:`translateY(0) rotateX(${alvo-14}deg)`,offset:.8,easing:"ease-out"},{transform:`translateY(-3%) rotateX(${alvo+7}deg)`,offset:.9},{transform:`translateY(0) rotateX(${alvo}deg)`}],t).finished.then(acaba,acaba);
-som.animate([{transform:"none",opacity:1},{transform:"scaleX(.55)",opacity:.45,offset:.42},{transform:"none",opacity:1,offset:.8},{transform:"none",opacity:1}],t)};
-mesa.onclick=joga;$$("[data-q]").forEach(b=>b.onclick=()=>{quando=b.dataset.q;$$("[data-q]").forEach(x=>x.setAttribute("aria-pressed",x==b));if(!voando)escreve()});escreve();
 // horário de Jaú
 const H={0:[9,13],1:[6,22],2:[6,22],3:[6,22],4:[6,22],5:[6,21],6:[9,13]};
 const hora=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value])),d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),h=+p.hour+p.minute/60,[a,b]=H[d],on=h>=a&&h<b,q=on?`até as ${b}h de hoje`:h<a?`abre hoje às ${a}h`:`abre amanhã às ${H[(d+1)%7][0]}h`;
 $$("[data-pt]").forEach(x=>x.classList.toggle("on",on));$("[data-est]").textContent=on?"Aberta agora":"Fechada agora";$("[data-status]").textContent=q[0].toUpperCase()+q.slice(1);$("[data-linha]").textContent=`${on?"Aberta":"Fechada"} agora, ${q}`;$$("[data-dia]").forEach(l=>{const j=+l.dataset.dia==d;l.classList.toggle("hoje",j);if(j)l.querySelector(".agora").style.transform=`rotate(${h*15}deg)`})};hora();setInterval(hora,30000);
 // menu
 const ham=$(".ham"),menu=$("#menu"),abre=v=>{ham.setAttribute("aria-expanded",v);ham.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");menu.hidden=!v;document.documentElement.classList.toggle("aberto",v)};ham.onclick=()=>abre(menu.hidden);menu.onclick=e=>e.target.closest("a")&&abre(false);addEventListener("keydown",e=>{if(e.key=="Escape"&&!menu.hidden){abre(false);ham.focus()}});matchMedia("(min-width:901px)").addEventListener("change",()=>abre(false));
-// entradas: a figura e a moeda são observadas pelo elemento de fora
+// entradas: a figura é observadas pelo elemento de fora
 if("IntersectionObserver"in window){const o=new IntersectionObserver(es=>es.forEach(({isIntersecting:v,target:t})=>{if(v){o.unobserve(t);t.classList.add("v")}}),{threshold:.12,rootMargin:"0px 0px -5% 0px"});$$("[data-v]").forEach(e=>o.observe(e));
 new IntersectionObserver(([e])=>{$(".nav").classList.toggle("s",!e.isIntersecting);$(".wa").classList.toggle("off",e.isIntersecting)},{rootMargin:"-300px 0px 0px"}).observe($(".topo"))}else{$$("[data-v]").forEach(e=>e.classList.add("v"));$(".wa").classList.remove("off")}
